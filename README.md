@@ -4,13 +4,13 @@
 
 **Team Name:**
 
-| Team Member Name | Email Address       |
-|------------------|---------------------|
-| [Name 1]         | [Email 1]           |
-| [Name 2]         | [Email 2]           |
-| [Name 3]         | [Email 3]           |
+| Team Member Name | Email Address               |
+| ---------------- | --------------------------- |
+| Luke Gao         | gao25@engineering.upenn.edu |
+| [Name 2]         | [Email 2]                   |
+| [Name 3]         | [Email 3]                   |
 
-**GitHub Repository URL:**
+**GitHub Repository URL:** [Repository URL](https://github.com/upenn-embedded/ese5190f26-final-t23)
 
 **GitHub Pages Website URL:** [for final submission]*
 
@@ -56,9 +56,7 @@ Here, you will define any special terms, acronyms, or abbreviations you plan to 
 
 ### 7. Bill of Materials (BOM)
 
-
 ### 8. Final Demo Goals
-
 
 ### 9. Sprint Planning
 
@@ -115,6 +113,4 @@ If you’ve never made a GitHub pages website before, you can follow this webpag
 
 ### 4. Conclusion
 
-
 ## References
-
