@@ -1,14 +1,14 @@
 # Final Project
 
-**Team Number:**
+**Team Number: ** 23
 
-**Team Name:**
+**Team Name:** Desk Music Controller
 
-| Team Member Name | Email Address               |
-| ---------------- | --------------------------- |
-| Luke Gao         | gao25@engineering.upenn.edu |
-| [Name 2]         | [Email 2]                   |
-| [Name 3]         | [Email 3]                   |
+| Team Member Name | Email Address                |
+| ---------------- | ---------------------------- |
+| Luke Gao         | gao25@engineering.upenn.edu  |
+| Liyan Luo        | ll0@engineering.upenn.edu    |
+| Chi Zhang        | zc1207@engineering.upenn.edu |
 
 **GitHub Repository URL:** [Repository URL](https://github.com/upenn-embedded/ese5190f26-final-t23)
 
@@ -18,54 +18,81 @@
 
 ### 1. Abstract
 
+We propose a desk-mounted music controller that combines vibration sensing with capacitive touch input. We will use a piezoelectric sensor under table to detect taps for playing or pausing music and switching to the next or previous track. A Trill Bar capacitive slider will adjust the computer’s master volume, and a push button will let users disable tap detection during activities that cause strong vibrations.
+
+We will use ATmega328PB to process the sensor inputs and send commands to the computer over a USB serial connection. We will write a script on the PC to receive these commands and control music playback and the master volume. The script will send the current track information, playback status, volume, and command acknowledgments back to the microcontroller. An LCD will display the music information and volume, while a thin RGB backlight panel will flash when the computer acknowledges any command.
+
 ### 2. Motivation
+
+Changing music while studying or working often requires multiple clicks and switching to the music player. We want to make these actions easier by letting users control music directly from their desk with a few simple gestures. The LCD will show the current track and volume, while the RGB backlight will flash when the any command is recived. This visual feedback helps users check the music status and confirm that their commands were received.
+
+This project is interesting because it turns a simple desk into an interactive music controller. The main engineering challenge is to distinguish intentional taps from vibrations caused by other activities. Our goal is to make the controller easy to use while avoiding unwanted commands.
 
 ### 3. System Block Diagram
 
+![Block diagram](image/README/project_block_diagram.png)
+
 ### 4. Design Sketches
+
+![Design sketch](image/README/design_sketch.png)
+
+For the first version, we will use simple mounting materials to keep the components and wiring in place. If time allows, we will make a 3D-printed enclosure or assemble an enclosure from acrylic sheets to protect the electronics and improve the appearance.
 
 ### 5. Software Requirements Specification (SRS)
 
 **5.1 Definitions, Abbreviations**
 
-Here, you will define any special terms, acronyms, or abbreviations you plan to use for hardware
+- Tap gesture: A sequence of intentional taps that represents a playback command.
 
 **5.2 Functionality**
 
-| ID     | Description                                                                                                                                                                                                              |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| SRS-01 | The IMU 3-axis acceleration will be measured with 16-bit depth every 100 milliseconds +/-10 milliseconds                                                                                                                 |
-| SRS-02 | The distance sensor shall operate and report values at least every .5 seconds.                                                                                                                                           |
-| SRS-03 | Upon non-nominal distance detected (i.e., the trap mechanism has changed at least 10 cm from the nominal range), the system shall be able to detect the change and alert the user in a timely manner (within 5 seconds). |
-| SRS-04 | Upon a request from the user, the system shall get an image from the internal camera and upload the image to the user system within 10s.                                                                                 |
+| ID     | Description                                                                                                                                                                                                                                                                                                                                                       |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SRS-01 | The MCU will recognize single, double, and triple taps as play/pause, next-track, and previous-track commands. Recognition accuracy shall be at least 90% across 30 trials, with 10 trials for each gesture                                                                                                                                                       |
+| SRS-02 | The MCU will need to wait until the tap gesture is complete before sending the command.                                                                                                                                                                                                                                                                          |
+| SRS-03 | Each press of the push button shall toggle tap detection on or off. When tap detection is disabled, the MCU shall discard any tap gesture input and send no new tap related commands. Slider control should not be affected.                                                                                                                                   |
+| SRS-04 | The system shall adjust the computer’s current master volume based on the direction and distance of a slide gesture. (1 slide length should increase / decrease 5% of current master volume, 2 slide length should increase / decrease 10% of current master volume). When slide for 2 slide length, the MCU shall only send increase / decrease 10% command. |
+| SRS-05 | The PC script shall receive from the MCU, respond with corresponding media or volume action, and return an acknowledgment after receiving a complete valid message.                                                                                                                                                                                             |
+| SRS-06 | The PC script shall read and report the current track title, playback state, and actual master volume at least once per second. If track information is unavailable, the LCD shall show “Unavailable” instead of showing the previous valid title.                                                                                                             |
+| SRS-07 | The RGB backlight shall flash within 100 ms after the MCU receives a valid acknowledgment from the PC. Detecting an input or sending a command alone should not trigger any LED flash.                                                                                                                                                                          |
 
 ### 6. Hardware Requirements Specification (HRS)
 
 **6.1 Definitions, Abbreviations**
 
-Here, you will define any special terms, acronyms, or abbreviations you plan to use for hardware
+- Piezoelectric sensor: A piezo vibration sensor that produces an electrical signal when it experiences vibration.
 
 **6.2 Functionality**
 
-| ID     | Description                                                                                                                        |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| HRS-01 | A distance sensor shall be used for obstacle detection. The sensor shall detect obstacles at a maximum distance of at least 10 cm. |
-| HRS-02 | A noisemaker shall be inside the trap with a strength of at least 55 dB.                                                           |
-| HRS-03 | An electronic motor shall be used to reset the trap remotely and have a torque of 40 Nm in order to reset the trap mechanism.      |
-| HRS-04 | A camera sensor shall be used to capture images of the trap interior. The resolution shall be at least 480p.                       |
+| ID     | Description                                                                                                                                                                                                        |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| HRS-01 | The piezoelectric sensor shall include input protection and signal conditioning. The voltage at the MCU’s ADC input shall remain between ground and the ADC reference voltage.                                  |
+| HRS-02 | A Trill Bar slider shall communicate with the MCU through I2C and provide touch position readings. The Trill Bar slider shall distinguish at least 5 positions distributed along the slider’s length.         |
+| HRS-03 | A push button shall connect to an MCU GPIO input and provide distinct logic levels when pressed and released. The input shall have a defined idle state using a pull-up or pull-down resistor.                    |
+| HRS-04 | A 1.8-inch TFT LCD shall communicate with the MCU through SPI. The display shall provide enough space to show at least 20 characters of a track title, playback state, and a master volume value from 0% to 100%. |
+| HRS-05 | The RGB backlight panel shall have three independently controlled R / G / B through MOSFET circuits. Each channel shall support PWM brightness control.                                                           |
+| HRS-06 | A USB-UART shall provide bidirectional communication between the MCU and the PC.                                                                                                                                  |
 
 ### 7. Bill of Materials (BOM)
 
+[Project BOM](https://docs.google.com/spreadsheets/d/1iGcWBQWSuWtw9LaicSg2BeDqiH6diTZ1YuNMbKlNDpU/edit?gid=2071228825#gid=2071228825)
+
 ### 8. Final Demo Goals
+
+The demonstration will take place indoors at a lab table. We will bring the assembled controller, a Windows 11 laptop with the PC script and media player ready to use. A small plywood panel on a stand will simulate a tabletop, and the piezoelectric sensor will be calibrated for this panel.
+
+We will demonstrate tap gestures for playback control, sliding gestures for volume adjustment, and the button for enabling or disabling tap detection. The LCD will show the information reported by the PC, and the RGB backlight will flash when a command is acknowledged.
 
 ### 9. Sprint Planning
 
-| Milestone  | Functionality Achieved | Distribution of Work |
-| ---------- | ---------------------- | -------------------- |
-| Sprint #1  |                        |                      |
-| Sprint #2  |                        |                      |
-| MVP Demo   |                        |                      |
-| Final Demo |                        |                      |
+We will divide the main tasks into three parts for each member in the team. Member 1 will work on the piezoelectric sensor, tap detection, and the button for enabling or disabling tap input. Member B will work on the Trill Bar slider, LCD, and RGB backlight. Member C will work on the PC script, serial communication, and the plywood panel setup. Everyone will help with integration and testing and review each other's work.
+
+| Milestone  | Functionality Achieved                                                                                                                                                                                                                                                                                                                                | Distribution of Work                                                                                                                                                                                                                                                |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sprint #1  | The goal is to make each main part work separately. The MCU should be able detect individual taps, read the slider and button, display test information on the LCD, and control the RGB backlight. The PC script should receive test commands and return music information and volume.                                                               | Member 1 will build and test the sensor circuit, basic tap detection, and button input. Member 2 will test the slider input, LCD, and RGB outputs. Member 3 will test PC music control and serial communication and prepare the plywood panel and stand.            |
+| Sprint #2  | The goal is to connect the parts into a working system. Different taps will control playback. Sliding up or down will change the current volume based on the distance moved. The button will enable or disable tap detection. The LCD will show information returned by the PC, and the RGB backlight will flash after the PC acknowledges a command. | Member A will complete tap gesture detection. Member B will complete volume control, LCD display, and acknowledgment LED flash. Member C will connect the PC script to the MCU and test command and data communication . Everyone will test the complete system. |
+| MVP Demo   | The main functions should be ready to demonstrate on the plywood panel. We will show playback control, volume adjustment, the button to switch on / off tap detection, and visual feedback.                                                                                                                                                          | Everyone will help check the setup, demonstrate the main functions, and explain our work. Also, each member should take any advise from the teaching team for further improvment.                                                                                  |
+| Final Demo | The controller should be fully assembled with secure wiring and stable mounting. We will finish testing tap detection, background vibration, PC feedback before the demonstration.                                                                                                                                                                    | Each member will help to test all the functionality of the project, and fix any issue may occurred before final demo.                                                                                                                                              |
 
 **This is the end of the Project Proposal section. The remaining sections will be filled out based on the milestone schedule.**
 
