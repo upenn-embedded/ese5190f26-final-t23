@@ -75,7 +75,17 @@ For the first version, we will use simple mounting materials to keep the compone
 
 ### 7. Bill of Materials (BOM)
 
-[Project BOM](https://docs.google.com/spreadsheets/d/1iGcWBQWSuWtw9LaicSg2BeDqiH6diTZ1YuNMbKlNDpU/edit?gid=2071228825#gid=2071228825)
+We will use the ATmega328PB Xplained Mini as the main controller. It will read the sensor inputs, control the LCD and RGB backlight, and communicate with the PC.
+
+For tap detection, we plan to use the Adafruit Small Enclosed Piezo (1740). We also included a Same Sky piezo element (CEB-20D64) as a backup option. We will test the sensor response on the plywood panel and use protection and filtering components before connecting the signal to the ADC.
+
+For volume control, we selected the Bela Trill Bar (160701-BAR), which connects to the MCU through I2C. It will provide the touch position readings which we will calibarte for our purpose. A push button will let users enable or disable tap detection when other activities cause strong vibrations.
+
+For visual feedback, we will use the Adafruit 1.8-inch color TFT LCD (358) provided in class to show the track information, playback status, and volume reported by the PC. The Adafruit RGB Full Color Backlight (6157) will flash when the PC acknowledges a command.
+
+The parts currently priced in our spreadsheet total $23.27, including the backup piezo element. We will also need resistors, capacitors, MOSFET and materials for the plywood panel and stand. We will check the lab materials and update the BOM if additional purchases are needed.
+
+BOM spreadsheet: [Project BOM](https://docs.google.com/spreadsheets/d/1iGcWBQWSuWtw9LaicSg2BeDqiH6diTZ1YuNMbKlNDpU/edit?gid=2071228825#gid=2071228825)
 
 ### 8. Final Demo Goals
 
