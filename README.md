@@ -18,7 +18,7 @@
 
 ### 1. Abstract
 
-We propose a desk-mounted music controller that combines vibration sensing with capacitive touch input. We will use a piezoelectric sensor under table to detect taps for playing or pausing music and switching to the next or previous track. A Trill Bar capacitive slider will adjust the computer’s master volume, and a push button will let users disable tap detection during activities that cause strong vibrations.
+We propose a desk-mounted music controller that combines vibration sensing with capacitive touch input. We will use a piezoelectric sensor under table to detect taps for playing or pausing music and switching to the next or previous track. A touch slider will adjust the computer’s master volume, and a push button will let users disable tap detection during activities that cause strong vibrations.
 
 We will use ATmega328PB to process the sensor inputs and send commands to the computer over a USB serial connection. We will write a script on the PC to receive these commands and control music playback and the master volume. The script will send the current track information, playback status, volume, and command acknowledgments back to the microcontroller. An LCD will display the music information and volume, while a thin RGB backlight panel will flash when the computer acknowledges any command.
 
@@ -67,7 +67,7 @@ For the first version, we will use simple mounting materials to keep the compone
 | ID     | Description                                                                                                                                                                                                        |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | HRS-01 | The piezoelectric sensor shall include input protection and signal conditioning. The voltage at the MCU’s ADC input shall remain between ground and the ADC reference voltage.                                  |
-| HRS-02 | A Trill Bar slider shall communicate with the MCU through I2C and provide touch position readings. The Trill Bar slider shall distinguish at least 5 positions distributed along the slider’s length.         |
+| HRS-02 | The touch slider shall communicate with the MCU through I2C and provide touch position readings. The touch slider shall distinguish at least 5 positions distributed along the slider’s length.                 |
 | HRS-03 | A push button shall connect to an MCU GPIO input and provide distinct logic levels when pressed and released. The input shall have a defined idle state using a pull-up or pull-down resistor.                    |
 | HRS-04 | A 1.8-inch TFT LCD shall communicate with the MCU through SPI. The display shall provide enough space to show at least 20 characters of a track title, playback state, and a master volume value from 0% to 100%. |
 | HRS-05 | The RGB backlight panel shall have three independently controlled R / G / B through MOSFET circuits. Each channel shall support PWM brightness control.                                                           |
@@ -95,7 +95,7 @@ We will demonstrate tap gestures for playback control, sliding gestures for volu
 
 ### 9. Sprint Planning
 
-We will divide the main tasks into three parts for each member in the team. Member 1 will work on the piezoelectric sensor, tap detection, and the button for enabling or disabling tap input. Member B will work on the Trill Bar slider, LCD, and RGB backlight. Member C will work on the PC script, serial communication, and the plywood panel setup. Everyone will help with integration and testing and review each other's work.
+We will divide the main tasks into three parts for each member in the team. Member 1 will work on the piezoelectric sensor, tap detection, and the button for enabling or disabling tap input. Member B will work on the touch slider, LCD, and RGB backlight. Member C will work on the PC script, serial communication, and the plywood panel setup. Everyone will help with integration and testing and review each other's work.
 
 | Milestone  | Functionality Achieved                                                                                                                                                                                                                                                                                                                                | Distribution of Work                                                                                                                                                                                                                                                |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,9 +110,32 @@ We will divide the main tasks into three parts for each member in the team. Memb
 
 ### Last week's progress
 
+We completed HRS-05, HRS-06, and SRS-05.
+
+- HRS-05: We set up the backlight output on the MCU. Since the RGB backlight panel has not arrived yet, we use a single LED to simulate it for now.
+    - Testing: We tested all the seven of media control command. The LED flashed only after the MCU received the acknowledgment from the PC. With the PC script stopped, pressing the buttons did not light the LED, which proves that the flashes are depend only on the PC acknowledgement.
+- HRS-06: We set up bidirectional communication between the MCU and the PC through the USB-UART at 9600 baud.
+    - Testing: The current PC script will print out the recevied command and sends back acknoledgement. The MCU will flash the LED once the acknoledgment is received. In our test, PC script can print out correct recevied command according to different buttons press, and the led flashes once the valid command is recevied at the PC end.
+- SRS-05: We wrote a PC script that receives commands from the MCU, runs the matching media or volume action, and sends an acknowledgment back to the MCU.
+    - Testing: With music playing on the PC, we pressed each of the seven buttons. The PC script printed the correct command, and matching action happened (track change, play/pause, or volume change). The new master volume reported by the script matched the Windows volume. We also checked that messages that are not valid commands, PC will not send acknowledgment.
+
 ### Current state of project
 
+All media control command from the MCU to the PC works as intended. When a button is pressed, the MCU sends a command over UART. The PC script runs according to the command type, volume up/down by 10% or 5%, next/previous track, or play/pause. For every valid command, the PC sends an acknowledgment character (A) back to the MCU. When the MCU receives the 'A', it flashes LED that simulates the RGB backlight.
+
+**Requirement status**:
+
+Completed: HRS-05 (simulated with an LED), HRS-06, SRS-05
+Partially completed: SRS-04 (PC volume control done, slider gesture incomplete), SRS-07 (acknowledgment logic done with an LED, RGB backlight incomplete)
+Not started: HRS-01, HRS-02, HRS-04, SRS-01, SRS-02, SRS-03, SRS-06
+
 ### Next week's plan
+
+If most of our components arrive next week, we divided the work into three parts, and each of the member will work on different part:
+
+- HRS-01, SRS-01, SRS-02: Build the input protection and signal conditioning circuit for the piezo sensor, then test and calibrate it. After that, start detecting single, double, and triple taps, and send each command only after the tap gesture is complete.
+- HRS-04, SRS-06: Connect the TFT LCD over SPI. Extend the PC script to send the track title, playback state, and master volume to the MCU once per second, and show “Unavailable” when track information is not available.
+- HRS-02, SRS-04: Read the capacitive slider over I2C, and map slide distance into the 5% and 10% volume commands.
 
 ## Sprint Review #2
 
