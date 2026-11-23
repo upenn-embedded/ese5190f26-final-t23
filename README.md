@@ -113,11 +113,11 @@ We will divide the main tasks into three parts for each member in the team. Memb
 We completed HRS-05, HRS-06, and SRS-05.
 
 - HRS-05: We set up the backlight output on the MCU. Since the RGB backlight panel has not arrived yet, we use a single LED to simulate it for now.
-    - Testing: We tested all the seven of media control command. The LED flashed only after the MCU received the acknowledgment from the PC. With the PC script stopped, pressing the buttons did not light the LED, which proves that the flashes are depend only on the PC acknowledgement.
+  - Testing: We tested all the seven of media control command. The LED flashed only after the MCU received the acknowledgment from the PC. With the PC script stopped, pressing the buttons did not light the LED, which proves that the flashes are depend only on the PC acknowledgement.
 - HRS-06: We set up bidirectional communication between the MCU and the PC through the USB-UART at 9600 baud.
-    - Testing: The current PC script will print out the recevied command and sends back acknoledgement. The MCU will flash the LED once the acknoledgment is received. In our test, PC script can print out correct recevied command according to different buttons press, and the led flashes once the valid command is recevied at the PC end.
+  - Testing: The current PC script will print out the recevied command and sends back acknoledgement. The MCU will flash the LED once the acknoledgment is received. In our test, PC script can print out correct recevied command according to different buttons press, and the led flashes once the valid command is recevied at the PC end.
 - SRS-05: We wrote a PC script that receives commands from the MCU, runs the matching media or volume action, and sends an acknowledgment back to the MCU.
-    - Testing: With music playing on the PC, we pressed each of the seven buttons. The PC script printed the correct command, and matching action happened (track change, play/pause, or volume change). The new master volume reported by the script matched the Windows volume. We also checked that messages that are not valid commands, PC will not send acknowledgment.
+  - Testing: With music playing on the PC, we pressed each of the seven buttons. The PC script printed the correct command, and matching action happened (track change, play/pause, or volume change). The new master volume reported by the script matched the Windows volume. We also checked that messages that are not valid commands, PC will not send acknowledgment.
 
 ### Current state of project
 
@@ -141,9 +141,35 @@ If most of our components arrive next week, we divided the work into three parts
 
 ### Last week's progress
 
+We completed HRS-04, HRS-05, SRS-06, SRS-07, and the tap detection part (Partially: HRS-01, SRS-01, SRS-02).
+
+- HRS-04: We connected the 1.8-inch TFT LCD to the MCU through SPI. The LCD shows the playback state and master volume on the top line, the track title in the middle, and a progress bar at the bottom. A small block on the bar shows the current position of the song. The title line can show 20 characters, which is one full line on the screen.
+  - Testing: We played different songs on the PC and checked the LCD. The playback state (Playing / Paused / Stopped), the volume from 0% to 100%, and the first 20 characters of the title all matched what Windows showed. The block moved along the bar as the song played.
+- HRS-05: The RGB backlight panel arrived this week, and we replaced the single LED with it. Each color is controlled by its own IRLB3813 N-MOSFET, with a current limiting resistor on each R/G/B channel. Each color uses a different timer for PWM: red uses Timer 1 interrupts on PD5, green uses Timer 2 on PD3, and blue uses Timer 3 on PD2. We did not use the pins that are already taken by the LCD.
+  - Testing: We changed the PWM duty of each color one by one, and the brightness of each color changed without affecting the other two. We also checked that the LCD still worked normally with the backlight on.
+- SRS-06: We extended the PC script to read the track title, playback state, and actual master volume from Windows, and send them to the MCU once per second. Each message has a fixed length, so the MCU can read each part by its position. If there is no track information, the PC sends "Unavailable" as the title.
+  - Testing: We paused and played the music and changed the volume, and the LCD updated within one second each time. When we closed the music player, the LCD showed "Unavailable" instead of the last song title.
+- SRS-07: When the MCU receives the acknowledgment from the PC, the RGB backlight goes from dark to bright and back to dark, and changes color from red to yellow, green, cyan, blue, purple, and back to red during that time. The whole flash takes about 2.4 seconds.
+  - Testing: We sent all the commands from the MCU, and the backlight started to flash right after the PC sent back the acknowledgment. With the PC script stopped, sending commands did not make the backlight flash.
+- Partially HRS-01, SRS-01, SRS-02: We connected the piezo sensor to ADC0 (PC0) through a 10k resistor. A 1M resistor and a 1N4733A 5.1 V Zener diode are connected across the piezo. The 1M resistor lets the piezo voltage go back to 0 after each tap, and the Zener diode limits the voltage so the ADC input stays in a safe range. The MCU reads the ADC and counts a tap when the value goes over a threshold. After each tap, we ignore the signal for 60 ms so one tap is not counted twice. When there is no new tap for 1000 ms, the gesture is done and the MCU sends the command. 1 tap is play/pause, 2 taps is next track, and 3 taps is previous track.
+  - Testing: We did 10 trials for each gesture on the table. Single tap: 10/10, double tap: 10/10, triple tap: 9/10.
+
 ### Current state of project
 
+The PC to MCU direction now works with the LCD. Every second, the PC script sends the current time, total time, playback state, volume, and title to the MCU, which the LCD will dispaly those information. We also changed the acknowledgment from the character 'A' to the ASCII ACK character (0x06), because a song title may contain the letter A and flash the backlight by mistake. The MCU now receives UART data with an interrupt and only reads a message after the whole line is received. 
+
+The RGB backlight panel replaced the LED, and it flashes with a color change after each acknowledgment. Tap detection works by itself in a separate test program, but it is not in the main code yet. Our capacitive touch slider has not arrived this week, so we could not start the slider part.
+
+**Requirement status**:
+
+Completed: HRS-01, HRS-04, HRS-05, HRS-06, SRS-01, SRS-02 (tested separately), SRS-05, SRS-06, SRS-07
+Partially completed: SRS-04 (PC volume control done, slider gesture incomplete)
+Not started: HRS-02, HRS-03, SRS-03
+
 ### Next week's plan
+
+- SRS-01, SRS-02: Merge the tap detection into the main code, which taps, the LCD, the RGB backlight, and the PC communication can all work together. Then test again on the plywood panel to make sure the LCD and UART do not affect the tap timing.
+- HRS-02, SRS-04: If the capacitive touch slider arrives, we will implement the slide input to control the volume.
 
 ## MVP Demo
 
