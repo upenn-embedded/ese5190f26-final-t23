@@ -291,6 +291,7 @@ Oscilloscope image:
 
 ### Requirement status:
 Completed: HRS-01, HRS-03, HRS-04, HRS-05, HRS-06, SRS-01, SRS-02, SRS-05, SRS-06, SRS-07
+
 In progress: HRS-02, SRS-03, SRS-04
 
 ## Final Report
