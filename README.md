@@ -236,6 +236,15 @@ The MCU shall send a control command to the PC only after tap input has stopped,
 
 **Result**:  Channel 0 is connected to **PD0 (RXD0)**, the MCU's UART receive pin, and Channel 1 is connected to **PD5**, which controls the red LED channel (the first color in the flash sequence). The logic analyzer shows that the delay between the end of the `ACK` and the LED turning on is approximately **20.7 µs**, well within the 100 ms requirement.
 
+#### HRS-06: USB-UART Communication Interface
+
+> A USB-UART bridge shall provide bidirectional communication between the MCU and the PC.
+
+**Logic analyzer result**:
+![bi-direction msg](image/README/HRS-6_msg.png)
+![baud rate](image/README/HRS-6_baud.png)
+
+**Result**:Channel 0 is connected to **PD0 (RXD0)** and Channel 1 to **PD1 (TXD0)**, with the UART configured at **9600 baud**. The logic analyzer capture shows the MCU transmitting the command `PM\n` (`0x50 0x4D 0x0A`) to the PC. Followed by the PC replying with `ACK\n` (`0x06 0x0A`). A single bit measures 104.01 µs, matching the expected bit time of 1 / 9600 ≈ 104.17 µs. This confirms bidirectional communication between the MCU and the PC through UART.
 
 ## Final Report
 
