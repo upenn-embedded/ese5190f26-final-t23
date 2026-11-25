@@ -66,7 +66,7 @@ For the first version, we will use simple mounting materials to keep the compone
 
 | ID     | Description                                                                                                                                                                                                        |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| HRS-01 | The piezoelectric sensor shall include input protection and signal conditioning. The voltage at the MCU’s ADC input shall remain between ground and the ADC reference voltage.                                  |
+| HRS-01 | The piezoelectric sensor shall include input protection and signal conditioning. The voltage at the MCU ADC input shall remain between min/max ADC input voltage.                                  |
 | HRS-02 | The touch slider shall communicate with the MCU through I2C and provide touch position readings. The touch slider shall distinguish at least 5 positions distributed along the slider’s length.                 |
 | HRS-03 | A push button shall connect to an MCU GPIO input and provide distinct logic levels when pressed and released. The input shall have a defined idle state using a pull-up or pull-down resistor.                    |
 | HRS-04 | A 1.8-inch TFT LCD shall communicate with the MCU through SPI. The display shall provide enough space to show at least 20 characters of a track title, playback state, and a master volume value from 0% to 100%. |
@@ -180,14 +180,14 @@ MVP Demo slides: [Slide show URL](https://docs.google.com/presentation/d/1cBPtkN
 #### SRS-01: Tap Gesture Recognition
 
 > - The MCU shall recognize single, double, and triple taps as play/pause, next track, and previous track commands respectively.
-> - Recognition accuracy shall be **≥ 90%** across 30 trials (10 per gesture).
+> - Recognition accuracy shall be ≥ 90% across 30 trials (10 per gesture).
 
 **Test video**: [30 trials video URL](https://drive.google.com/file/d/1p2_iLsscSIE0S2u560XtJjck-LpJOuiw/view?usp=sharing)
 
 **Terminal output**:
 ![30 trials terminal image](image/README/30_trials.png)
 
-Test result:
+**Test result**:
 | Gesture | Command | Expected Output | Trials | Correct | Accuracy |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | Single tap | Play / Pause | `PM` / `RM` | 10 | 10 | 100% |
@@ -195,17 +195,15 @@ Test result:
 | Triple tap | Previous track | `PT` | 10 | 9 | 90% |
 | **Total** | | | **30** | **29** | **96.7%**  |
 
-> **Result:** Overall accuracy is **96.7%**, which meets the ≥ 90% requirement.
-> The only error was the first triple-tap trial, which was misrecognized as a double tap (`NT`).
+ **Result:** Overall accuracy is 96.7%, which meets the ≥ 90% requirement. The only error was the first triple-tap trial, which was misrecognized as a double tap (`NT`).
 
-#### SRS-02: Gesture Completion Before Command Dispatch
+#### SRS-02: Send command after gesture complet
 
 > The MCU shall wait until the tap gesture is complete before sending the command.
 
 **Test video**: [SRS-2](https://drive.google.com/file/d/1cXrRoVeLWK4IwGyF6xIV0Vd_43N7hkF7/view?usp=sharing)
 
-**Result**: 
-The MCU shall send a control command to the PC only after tap input has stopped, indicating that the gesture is complete. if the tap input does not match any defined gesture, no command shall be sent.
+**Result**: The MCU shall send a control command to the PC only after tap input has stopped, indicating that the gesture is complete. if the tap input does not match any defined gesture, no command shall be sent.
 
 #### SRS-05: PC Command Handling and Acknowledgment
 
@@ -226,15 +224,59 @@ The MCU shall send a control command to the PC only after tap input has stopped,
 
 **Result**: In the test, the LCD connected to the MCU can clearly show the track title, state, and current progression. When the track tile is unavailble, it will show on the LCD as "Unavailable".
 
-#### SRS-07: Acknowledgment Feedback via RGB Backlight
+#### SRS-07: Acknowledgment Feedback through RGB Backlight
 
-> The RGB backlight shall flash within **100 ms** after the MCU receives a valid acknowledgment from the PC. Detecting an input or sending a command alone shall not trigger an LED flash.
+> The RGB backlight shall flash within 100 ms after the MCU receives a valid acknowledgment from the PC. Detecting an input or sending a command alone shall not trigger an LED flash.
 
 **Logic analyzer result**:
 ![zoomo out](image/README/SRS-7_out.png)
 ![zoom in](image/README/SRS-7_in.png)
 
-**Result**:  Channel 0 is connected to PD0 (RXD0), the MCU's UART receive pin, and Channel 1 is connected to PD5, which controls the red LED channel (the first color in the flash sequence). The logic analyzer shows that the delay between the end of the `ACK` and the LED turning on is approximately **20.7 µs**, well within the 100 ms requirement.
+**Result**:  Channel 0 is connected to PD0 (RXD0), the MCU's UART receive pin, and Channel 1 is connected to PD5, which controls the red LED channel (the first color in the flash sequence). The logic analyzer shows that the delay between the end of the `ACK` and the LED turning on is approximately 20.7 µs, well within the 100 ms requirement.
+
+#### HRS-01: Piezo sensor input regulation
+
+> - The piezoelectric sensor shall include input protection and signal conditioning.
+> - The voltage at the MCU ADC input shall remain between min/max ADC input voltage.
+
+**Circuit Diagram**:
+![Piezoelectric sensor circuit diagram](image/README/Piezo_sensor_circuit.png)
+
+**Oscilloscope image**:
+![Piezoelectric sensor input voltage, multiple taps with filtered noise](image/README/Piezo_sensor_taps.jpg)
+
+**Result:** With multiple taps, the input voltage of the piezoelectric sensor ranges from -330mV to 630mV, which is within the safe range (-0.5V to 5.5V) for ADC pins of the MCU. The noise caused by LCD refreshing is alse greatly suppressed so that the tap signals can be correctly detected and interpreted.
+
+#### HRS-03: Button voltage levels
+
+> - A push button shall connect to an MCU GPIO input and provide distinct logic levels when pressed and released.
+> - The input shall have a defined idle state using a pull-up or pull-down resistor.
+
+Oscilloscope image:
+![Button voltage levels](image/README/Button_voltage_levels.jpg)
+
+**Results:** The button is set up as active low. When in idle state, the MCU GPIO pin is pulled up to a stable 5.17V by an internal pull-up resistor. When pressed, it is connected to ground, giving a stable -300mV. The two distinct logic levels are clearly shown.
+
+#### HRS-04: LCD display and SPI communication
+
+> - A 1.8-inch TFT LCD shall communicate with the MCU through SPI.
+> - The display shall provide enough space to show at least 20 characters of a track title, playback state, and a master volume value from 0% to 100%.
+
+**LCD image**:
+![LCD display image](image/README/LCD_display_image.jpg)
+
+**Results:** LCD successfully communicates with MCU through SPI. The screen correctly shows the state, volume, track title, and progress bar in their own designated space. The refresh happens with a fixed interval, and the erase/redraw are all correct without false overlaying or ghosting.
+
+#### HRS-05: RGB backlight panel PWM control
+
+> - The RGB backlight panel shall have three independently controlled R / G / B through MOSFET circuits.
+> - Each channel shall support PWM brightness control.
+
+**Data analyzer image**:
+![LED PWM 1](image/README/LED_PWM_1.png)
+![LED PWM 2](image/README/LED_PWM_2.png)
+
+**Results:** The three channels represent R, G, and B lights respectively. The PWM control is working correctly, and we can see different duty ratios throughout the whole color changing process. Due to fast PWM characteristics, there will be a very short high value period (about 5us) even when the expected duty is 0%, but the outcome makes no difference to human eye. PWM for R light uses a different strategy (overflow interrupt and OCRnA compare interrupt), which can achieve actual 0% duty.
 
 #### HRS-06: USB-UART Communication Interface
 
