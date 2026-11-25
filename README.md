@@ -156,7 +156,7 @@ We completed HRS-04, HRS-05, SRS-06, SRS-07, and the tap detection part (Partial
 
 ### Current state of project
 
-The PC to MCU direction now works with the LCD. Every second, the PC script sends the current time, total time, playback state, volume, and title to the MCU, which the LCD will dispaly those information. We also changed the acknowledgment from the character 'A' to the ASCII ACK character (0x06), because a song title may contain the letter A and flash the backlight by mistake. The MCU now receives UART data with an interrupt and only reads a message after the whole line is received. 
+The PC to MCU direction now works with the LCD. Every second, the PC script sends the current time, total time, playback state, volume, and title to the MCU, which the LCD will dispaly those information. We also changed the acknowledgment from the character 'A' to the ASCII ACK character (0x06), because a song title may contain the letter A and flash the backlight by mistake. The MCU now receives UART data with an interrupt and only reads a message after the whole line is received.
 
 The RGB backlight panel replaced the LED, and it flashes with a color change after each acknowledgment. Tap detection works by itself in a separate test program, but it is not in the main code yet. Our capacitive touch slider has not arrived this week, so we could not start the slider part.
 
@@ -172,6 +172,36 @@ Not started: HRS-02, HRS-03, SRS-03
 - HRS-02, SRS-04: If the capacitive touch slider arrives, we will implement the slide input to control the volume.
 
 ## MVP Demo
+
+MVP Demo slides: [Slide show URL](https://docs.google.com/presentation/d/1cBPtkNOH4MDcxNnz0us2kAc3yrapxSaa9KiOt3L3uiA/edit?usp=sharing)
+
+### Verification:
+
+#### SRS-01: Tap Gesture Recognition
+
+> - The MCU shall recognize **single, double, and triple taps** as **play/pause**, **next track**, and **previous track** commands respectively.
+> - Recognition accuracy shall be **≥ 90%** across 30 trials (10 per gesture).
+
+30 trials test video: [30 trials video URL](https://drive.google.com/file/d/1p2_iLsscSIE0S2u560XtJjck-LpJOuiw/view?usp=sharing)
+
+Terminal output:
+![30 trials terminal image](image/README/30_trials.png)
+
+Test result:
+| Gesture | Command | Expected Output | Trials | Correct | Accuracy |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| Single tap | Play / Pause | `PM` / `RM` | 10 | 10 | 100% |
+| Double tap | Next track | `NT` | 10 | 10 | 100% |
+| Triple tap | Previous track | `PT` | 10 | 9 | 90% |
+| **Total** | | | **30** | **29** | **96.7%**  |
+
+> **Result:** Overall accuracy is **96.7%**, which meets the ≥ 90% requirement.
+> The only error was the first triple-tap trial, which was misrecognized as a double tap (`NT`).
+
+#### SRS-02: Gesture Completion Before Command Dispatch
+
+> - The MCU shall wait until the tap gesture is **complete** before sending the command.
+
 
 ## Final Report
 
