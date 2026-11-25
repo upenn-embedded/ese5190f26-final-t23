@@ -182,9 +182,9 @@ MVP Demo slides: [Slide show URL](https://docs.google.com/presentation/d/1cBPtkN
 > - The MCU shall recognize **single, double, and triple taps** as **play/pause**, **next track**, and **previous track** commands respectively.
 > - Recognition accuracy shall be **≥ 90%** across 30 trials (10 per gesture).
 
-30 trials test video: [30 trials video URL](https://drive.google.com/file/d/1p2_iLsscSIE0S2u560XtJjck-LpJOuiw/view?usp=sharing)
+**Test video**: [30 trials video URL](https://drive.google.com/file/d/1p2_iLsscSIE0S2u560XtJjck-LpJOuiw/view?usp=sharing)
 
-Terminal output:
+**Terminal output**:
 ![30 trials terminal image](image/README/30_trials.png)
 
 Test result:
@@ -200,7 +200,41 @@ Test result:
 
 #### SRS-02: Gesture Completion Before Command Dispatch
 
-> - The MCU shall wait until the tap gesture is **complete** before sending the command.
+> The MCU shall wait until the tap gesture is **complete** before sending the command.
+
+**Test video**: [SRS-2](https://drive.google.com/file/d/1cXrRoVeLWK4IwGyF6xIV0Vd_43N7hkF7/view?usp=sharing)
+
+**Result**: 
+The MCU shall send a control command to the PC only after tap input has stopped, indicating that the gesture is complete. if the tap input does not match any defined gesture, no command shall be sent.
+
+#### SRS-05: PC Command Handling and Acknowledgment
+
+> The PC script shall receive messages from the MCU and, upon receiving a complete and valid message, perform the corresponding media or volume action and return an acknowledgment to the MCU.
+
+**Test video**: [SRS-5](https://drive.google.com/file/d/1yxcEPY5eTL4ye9PKpiAyzfgmBPhBOe3U/view?usp=sharing)
+
+**Ternimal Output**:
+ ![SRS5](image/README/SRS5.png)!
+
+**Result**: The test video shows that the PC script receives each complete message from the MCU, performs the corresponding media or volume action, and replies with `ACK` to the MCU.
+
+#### SRS-06: Track Information Reporting
+
+> The PC script shall read the current track title, playback state, and actual master volume, and report them to the MCU at least once per second. If track information is unavailable, the LCD shall display "Unavailable" instead of the previous valid title.
+
+**Test video**: [SRS-6](https://drive.google.com/file/d/1PeFYZqSspx_NkadQuedGsyp01iYAlijI/view?usp=sharing)
+
+**Result**: In the test, the LCD connected to the MCU can clearly show the track title, state, and current progression. When the track tile is unavailble, it will show on the LCD as "Unavailable".
+
+#### SRS-07: Acknowledgment Feedback via RGB Backlight
+
+> The RGB backlight shall flash within **100 ms** after the MCU receives a valid acknowledgment from the PC. Detecting an input or sending a command alone shall not trigger an LED flash.
+
+**Logic analyzer result**:
+![zoomo out](image/README/SRS-7_out.png)
+![zoom in](image/README/SRS-7_in.png)
+
+**Result**:  Channel 0 is connected to **PD0 (RXD0)**, the MCU's UART receive pin, and Channel 1 is connected to **PD5**, which controls the red LED channel (the first color in the flash sequence). The logic analyzer shows that the delay between the end of the `ACK` and the LED turning on is approximately **20.7 µs**, well within the 100 ms requirement.
 
 
 ## Final Report
