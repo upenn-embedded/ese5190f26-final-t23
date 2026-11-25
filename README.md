@@ -214,7 +214,7 @@ The MCU shall send a control command to the PC only after tap input has stopped,
 **Test video**: [SRS-5](https://drive.google.com/file/d/1yxcEPY5eTL4ye9PKpiAyzfgmBPhBOe3U/view?usp=sharing)
 
 **Ternimal Output**:
- ![SRS5](image/README/SRS5.png)!
+ ![SRS5](image/README/SRS5.png)
 
 **Result**: The test video shows that the PC script receives each complete message from the MCU, performs the corresponding media or volume action, and replies with `ACK` to the MCU.
 
