@@ -179,7 +179,7 @@ MVP Demo slides: [Slide show URL](https://docs.google.com/presentation/d/1cBPtkN
 
 #### SRS-01: Tap Gesture Recognition
 
-> - The MCU shall recognize **single, double, and triple taps** as **play/pause**, **next track**, and **previous track** commands respectively.
+> - The MCU shall recognize single, double, and triple taps as play/pause, next track, and previous track commands respectively.
 > - Recognition accuracy shall be **≥ 90%** across 30 trials (10 per gesture).
 
 **Test video**: [30 trials video URL](https://drive.google.com/file/d/1p2_iLsscSIE0S2u560XtJjck-LpJOuiw/view?usp=sharing)
@@ -200,7 +200,7 @@ Test result:
 
 #### SRS-02: Gesture Completion Before Command Dispatch
 
-> The MCU shall wait until the tap gesture is **complete** before sending the command.
+> The MCU shall wait until the tap gesture is complete before sending the command.
 
 **Test video**: [SRS-2](https://drive.google.com/file/d/1cXrRoVeLWK4IwGyF6xIV0Vd_43N7hkF7/view?usp=sharing)
 
@@ -234,7 +234,7 @@ The MCU shall send a control command to the PC only after tap input has stopped,
 ![zoomo out](image/README/SRS-7_out.png)
 ![zoom in](image/README/SRS-7_in.png)
 
-**Result**:  Channel 0 is connected to **PD0 (RXD0)**, the MCU's UART receive pin, and Channel 1 is connected to **PD5**, which controls the red LED channel (the first color in the flash sequence). The logic analyzer shows that the delay between the end of the `ACK` and the LED turning on is approximately **20.7 µs**, well within the 100 ms requirement.
+**Result**:  Channel 0 is connected to PD0 (RXD0), the MCU's UART receive pin, and Channel 1 is connected to PD5, which controls the red LED channel (the first color in the flash sequence). The logic analyzer shows that the delay between the end of the `ACK` and the LED turning on is approximately **20.7 µs**, well within the 100 ms requirement.
 
 #### HRS-06: USB-UART Communication Interface
 
@@ -244,7 +244,7 @@ The MCU shall send a control command to the PC only after tap input has stopped,
 ![bi-direction msg](image/README/HRS-6_msg.png)
 ![baud rate](image/README/HRS-6_baud.png)
 
-**Result**:Channel 0 is connected to **PD0 (RXD0)** and Channel 1 to **PD1 (TXD0)**, with the UART configured at **9600 baud**. The logic analyzer capture shows the MCU transmitting the command `PM\n` (`0x50 0x4D 0x0A`) to the PC. Followed by the PC replying with `ACK\n` (`0x06 0x0A`). A single bit measures 104.01 µs, matching the expected bit time of 1 / 9600 ≈ 104.17 µs. This confirms bidirectional communication between the MCU and the PC through UART.
+**Result**: Channel 0 is connected to PD0 (RXD0) and Channel 1 to PD1 (TXD0), with the UART configured at 9600 baud. The logic analyzer capture shows the MCU transmitting the command `PM\n` (`0x50 0x4D 0x0A`) to the PC. Followed by the PC replying with `ACK\n` (`0x06 0x0A`). A single bit measures 104.01 µs, matching the expected bit time of 1 / 9600 ≈ 104.17 µs. This confirms bidirectional communication between the MCU and the PC through UART.
 
 ## Final Report
 
