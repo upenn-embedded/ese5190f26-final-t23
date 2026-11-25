@@ -294,6 +294,10 @@ Completed: HRS-01, HRS-03, HRS-04, HRS-05, HRS-06, SRS-01, SRS-02, SRS-05, SRS-0
 
 In progress: HRS-02, SRS-03, SRS-04
 
+### Riskest part:
+- The 3D-printed case may not fit the current component we have. We could need more time to adjust the model.
+- The virbration sensor reading may have difference between different table. Currently it shows good performance for different lab table and our apartment table.
+
 ## Final Report
 
 Don't forget to make the GitHub pages public website!
