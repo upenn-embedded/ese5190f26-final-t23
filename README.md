@@ -206,6 +206,25 @@ MVP Demo slides: [Slide show URL](https://docs.google.com/presentation/d/1cBPtkN
 
 **Result**: The MCU shall send a control command to the PC only after tap input has stopped, indicating that the gesture is complete. if the tap input does not match any defined gesture, no command shall be sent.
 
+#### SRS-03: 
+
+> Each press of the push button shall toggle tap detection on or off.
+> When tap detection is disabled, the MCU shall discard any tap gesture input and send no new tap related commands. Slider control should not be affected.
+
+**Test video**: [SRS-3](https://drive.google.com/file/d/1d9NAO07gPxoVNq9vEYiohR6VwxJd1lqD/view?usp=sharing)
+
+**Result**: When the button is pressed, the MCU enables/disables the tap detection and displays the current state on the LCD, while volumn control is always enabled. It has been comfirmed in the video that tapping signal is not processed during tap-off mode, and sliding gestures on the trill bar can be correctly interpretted into volumn change.
+
+#### SRS-04:
+
+> The system shall adjust the computer’s current master volume based on the direction and distance of a slide gesture. (1 slide length should increase / decrease 5% of current master volume, 2 slide length should increase / decrease 10% of current master volume). When slide for 2 slide length, the MCU shall only send increase / decrease 10% command.
+
+**Test video 1**: [SRS-4-1](https://drive.google.com/file/d/1SD6fwOX5AxNSzYHBFcVWZaAX4dsuxo7X/view?usp=sharing)
+
+**Test video 1**: [SRS-4-2](https://drive.google.com/file/d/1OL7Tx6w3TGXehmMnunnh7sPHliLRI2LT/view?usp=sharing)
+
+**Result**: In the trill bar standalone test videos, we can see that the trill bar returns position values ranging from 0 to 3200. The raw data can be correctly interpretted into region number (0 to 4) and eventually be turned into volumn change commands (+/- 5% for one region difference for start/release positions, and +/- 10% for two). Such command updates are polled at a fixed interval in the main loop, and the result of which can be seen in SRS-3 test video.
+
 #### SRS-05: PC Command Handling and Acknowledgment
 
 > The PC script shall receive messages from the MCU and, upon receiving a complete and valid message, perform the corresponding media or volume action and return an acknowledgment to the MCU.
@@ -247,6 +266,20 @@ MVP Demo slides: [Slide show URL](https://docs.google.com/presentation/d/1cBPtkN
 ![Piezoelectric sensor input voltage, multiple taps with filtered noise](image/README/Piezo_sensor_taps.jpg)
 
 **Result:** With multiple taps, the input voltage of the piezoelectric sensor ranges from -330mV to 630mV, which is within the safe range (-0.5V to 5.5V) for ADC pins of the MCU. The noise caused by LCD refreshing is alse greatly suppressed so that the tap signals can be correctly detected and interpreted.
+
+#### HRS-02: I2C communication between MCU and Trill Bar
+
+> - The touch slider shall communicate with the MCU through I2C and provide touch position readings.
+> - The touch slider shall distinguish at least 5 positions distributed along the slider’s length.
+
+**Data Analyzer images**:
+![Trill Bar init](image/README/HRS-2_Trill_Bar_init.png)
+![Trill Bar update rate](image/README/HRS-2_Trill_Bar_update_rate.png)
+![Trill Bar 0xFF](image/README/HRS-2_Trill_Bar_0xFF.png)
+![Trill Bar read](image/README/HRS-2_Trill_Bar_read.png)
+![Trill Bar region](image/README/HRS-2_Trill_Bar_region.png)
+
+**Results**: In the data analyzer images, we can see that the I2C initialization data stream, the approximate 15 ms update interval, 0xFF return value when the trill bar is not touched, and the valid read when it is touched all match the manual provided by the manufaturer. Also, the standalone test image shows that the trill bar reads are splitted into five regions and can be correctly interpretted into commands.
 
 #### HRS-03: Button voltage levels
 
