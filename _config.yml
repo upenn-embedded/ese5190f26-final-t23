@@ -1,5 +1,9 @@
 title: Desk Music Controller
 description: ESE 5190 Team 23
-remote_theme: just-the-docs/just-the-docs
-plugins:
-  - jekyll-remote-theme
+
+# README.md is the home page. It uses _layouts/default.html.
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

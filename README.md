@@ -12,7 +12,7 @@
 
 **GitHub Repository URL:** [Repository URL](https://github.com/upenn-embedded/ese5190f26-final-t23)
 
-**GitHub Pages Website URL:** [for final submission]*
+**GitHub Pages Website URL:** [Website URL](https://upenn-embedded.github.io/ese5190f26-final-t23/)
 
 ## Final Project Proposal
 
@@ -336,24 +336,260 @@ Don't forget to make the GitHub pages public website!
 If you’ve never made a GitHub pages website before, you can follow this webpage (though, substitute your final project repository for the GitHub username one in the quickstart guide):  [https://docs.github.com/en/pages/quickstart](https://docs.github.com/en/pages/quickstart)
 
 ### 1. Video
+Final demo video: [Video Url](https://drive.google.com/file/d/1G3D-XIOnKnF8n4JeLExFQZLic7tjN8qV/view?usp=sharing)
 
 ### 2. Images
+Front:
+![Outside 1](image/README/project_out.jpg)
+Under:
+![Outside 2](image/README/project_under.jpg)
+Inside:
+![Inside 1](image/README/project_inside_far.jpg)
+![Inside 2](image/README/project_inside_close.jpg)
 
 ### 3. Results
 
 #### 3.1 Software Requirements Specification (SRS) Results
 
-| ID     | Description                                                                                               | Validation Outcome                                                                          |
-| ------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| SRS-01 | The IMU 3-axis acceleration will be measured with 16-bit depth every 100 milliseconds +/-10 milliseconds. | Confirmed, logged output from the MCU is saved to "validation" folder in GitHub repository. |
+##### SRS-01: Tap Gesture Recognition
+
+**Description**:
+
+> - The MCU shall recognize single, double, and triple taps as play/pause, next track, and previous track commands respectively.
+> - Recognition accuracy shall be ≥ 90% across 30 trials (10 per gesture).
+
+**Validation Outcome**: Confirmed
+
+**Test video**: [30 trials video URL](https://drive.google.com/file/d/1p2_iLsscSIE0S2u560XtJjck-LpJOuiw/view?usp=sharing)
+
+**Terminal output**:
+
+![30 trials terminal image](image/README/30_trials.png)
+
+**Test result**:
+
+|     Gesture     |    Command    | Expected Output |    Trials    |   Correct   |    Accuracy    |
+| :-------------: | :------------: | :-------------: | :----------: | :----------: | :-------------: |
+|   Single tap   |  Play / Pause  | `PM` / `RM` |      10      |      10      |      100%      |
+|   Double tap   |   Next track   |     `NT`     |      10      |      10      |      100%      |
+|   Triple tap   | Previous track |     `PT`     |      10      |      9      |       90%       |
+| **Total** |                |                | **30** | **29** | **96.7%** |
+
+**Result:** Overall accuracy is 96.7%, which meets the ≥ 90% requirement. The only error was the first triple-tap trial, which was misrecognized as a double tap (`NT`).
+
+##### SRS-02: Send command after gesture complet
+
+**Description**:
+
+> The MCU shall wait until the tap gesture is complete before sending the command.
+
+**Validation Outcome**: Confirmed
+
+**Test video**: [SRS-2](https://drive.google.com/file/d/1cXrRoVeLWK4IwGyF6xIV0Vd_43N7hkF7/view?usp=sharing)
+
+**Result**: The MCU shall send a control command to the PC only after tap input has stopped, indicating that the gesture is complete. if the tap input does not match any defined gesture, no command shall be sent.
+
+##### SRS-03: Tap detection toggle
+
+**Description**:
+
+> Each press of the push button shall toggle tap detection on or off.
+> When tap detection is disabled, the MCU shall discard any tap gesture input and send no new tap related commands. Slider control should not be affected.
+
+**Validation Outcome**: Confirmed
+
+**Test video**: [SRS-3](https://drive.google.com/file/d/1d9NAO07gPxoVNq9vEYiohR6VwxJd1lqD/view?usp=sharing)
+
+**Result**: When the button is pressed, the MCU enables/disables the tap detection and displays the current state on the LCD, while volumn control is always enabled. It has been comfirmed in the video that tapping signal is not processed during tap-off mode, and sliding gestures on the trill bar can be correctly interpretted into volumn change.
+
+##### SRS-04: Slider volume control
+
+**Description**:
+
+> The system shall adjust the computer’s current master volume based on the direction and distance of a slide gesture. (1 slide length should increase / decrease 5% of current master volume, 2 slide length should increase / decrease 10% of current master volume). When slide for 2 slide length, the MCU shall only send increase / decrease 10% command.
+
+**Validation Outcome**: Confirmed
+
+**Test video 1**: [SRS-4-1](https://drive.google.com/file/d/1SD6fwOX5AxNSzYHBFcVWZaAX4dsuxo7X/view?usp=sharing), [SRS-4-2](https://drive.google.com/file/d/1OL7Tx6w3TGXehmMnunnh7sPHliLRI2LT/view?usp=sharing)
+
+**Result**: In the trill bar standalone test videos, we can see that the trill bar returns position values ranging from 0 to 3200. The raw data can be correctly interpretted into region number (0 to 4) and eventually be turned into volumn change commands (+/- 5% for one region difference for start/release positions, and +/- 10% for two). Such command updates are polled at a fixed interval in the main loop, and the result of which can be seen in SRS-3 test video.
+
+##### SRS-05: PC Command Handling and Acknowledgment
+
+**Description**:
+
+> The PC script shall receive messages from the MCU and, upon receiving a complete and valid message, perform the corresponding media or volume action and return an acknowledgment to the MCU.
+
+**Validation Outcome**: Confirmed
+
+**Test video**: [SRS-5](https://drive.google.com/file/d/1yxcEPY5eTL4ye9PKpiAyzfgmBPhBOe3U/view?usp=sharing)
+
+**Ternimal Output**:
+ ![SRS5](image/README/SRS5.png)
+
+**Result**: The test video shows that the PC script receives each complete message from the MCU, performs the corresponding media or volume action, and replies with `ACK` to the MCU.
+
+##### SRS-06: Track Information Reporting
+
+**Description**:
+
+> The PC script shall read the current track title, playback state, and actual master volume, and report them to the MCU at least once per second. If track information is unavailable, the LCD shall display "Unavailable" instead of the previous valid title.
+
+**Validation Outcome**: Confirmed
+
+**Test video**: [SRS-6](https://drive.google.com/file/d/1PeFYZqSspx_NkadQuedGsyp01iYAlijI/view?usp=sharing)
+
+**Result**: In the test, the LCD connected to the MCU can clearly show the track title, state, and current progression. When the track tile is unavailble, it will show on the LCD as "Unavailable".
+
+##### SRS-07: Acknowledgment Feedback through RGB Backlight
+
+**Description**:
+
+> The RGB backlight shall flash within 100 ms after the MCU receives a valid acknowledgment from the PC. Detecting an input or sending a command alone shall not trigger an LED flash.
+
+**Validation Outcome**: Confirmed
+
+**Logic analyzer result**:
+![zoomo out](image/README/SRS-7_out.png)
+![zoom in](image/README/SRS-7_in.png)
+
+**Result**:  Channel 0 is connected to PD0 (RXD0), the MCU's UART receive pin, and Channel 1 is connected to PD5, which controls the red LED channel (the first color in the flash sequence). The logic analyzer shows that the delay between the end of the `ACK` and the LED turning on is approximately 20.7 µs, well within the 100 ms requirement.
 
 #### 3.2 Hardware Requirements Specification (HRS) Results
 
-| ID     | Description                                                                                                                        | Validation Outcome                                                                                                      |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| HRS-01 | A distance sensor shall be used for obstacle detection. The sensor shall detect obstacles at a maximum distance of at least 10 cm. | Confirmed, sensed obstacles up to 15cm. Video in "validation" folder, shows tape measure and logged output to terminal. |
-|        |                                                                                                                                    |                                                                                                                         |
+##### HRS-01: Piezo sensor input regulation
+
+**Description**:
+
+> - The piezoelectric sensor shall include input protection and signal conditioning.
+> - The voltage at the MCU ADC input shall remain between min/max ADC input voltage.
+
+**Validation Outcome**: Confirmed
+
+**Circuit Diagram**:
+![Piezoelectric sensor circuit diagram](image/README/Piezo_sensor_circuit.png)
+
+**Oscilloscope image**:
+![Piezoelectric sensor input voltage, multiple taps with filtered noise](image/README/Piezo_sensor_taps.jpg)
+
+**Result:** With multiple taps, the input voltage of the piezoelectric sensor ranges from -330mV to 630mV, which is within the safe range (-0.5V to 5.5V) for ADC pins of the MCU. The noise caused by LCD refreshing is alse greatly suppressed so that the tap signals can be correctly detected and interpreted.
+
+##### HRS-02: I2C communication between MCU and Trill Bar
+
+**Description**:
+
+> - The touch slider shall communicate with the MCU through I2C and provide touch position readings.
+> - The touch slider shall distinguish at least 5 positions distributed along the slider’s length.
+
+**Validation Outcome**: Confirmed
+
+**Data Analyzer images**:
+![Trill Bar init](image/README/HRS-2_Trill_Bar_init.png)
+![Trill Bar update rate](image/README/HRS-2_Trill_Bar_update_rate.png)
+![Trill Bar 0xFF](image/README/HRS-2_Trill_Bar_0xFF.png)
+![Trill Bar read](image/README/HRS-2_Trill_Bar_read.png)
+![Trill Bar region](image/README/HRS-2_Trill_Bar_region.png)
+
+**Results**: In the data analyzer images, we can see that the I2C initialization data stream, the approximate 15 ms update interval, 0xFF return value when the trill bar is not touched, and the valid read when it is touched all match the manual provided by the manufaturer. Also, the standalone test image shows that the trill bar reads are splitted into five regions and can be correctly interpretted into commands.
+
+##### HRS-03: Button voltage levels
+
+**Description**:
+
+> - A push button shall connect to an MCU GPIO input and provide distinct logic levels when pressed and released.
+> - The input shall have a defined idle state using a pull-up or pull-down resistor.
+
+**Validation Outcome**: Confirmed
+
+Oscilloscope image:
+![Button voltage levels](image/README/Button_voltage_levels.jpg)
+
+**Results:** The button is set up as active low. When in idle state, the MCU GPIO pin is pulled up to a stable 5.17V by an internal pull-up resistor. When pressed, it is connected to ground, giving a stable -300mV. The two distinct logic levels are clearly shown.
+
+##### HRS-04: LCD display and SPI communication
+
+**Description**:
+
+> - A 1.8-inch TFT LCD shall communicate with the MCU through SPI.
+> - The display shall provide enough space to show at least 20 characters of a track title, playback state, and a master volume value from 0% to 100%.
+
+**Validation Outcome**: Confirmed
+
+**LCD image**:
+![LCD display image](image/README/LCD_display_image.jpg)
+
+**Results:** LCD successfully communicates with MCU through SPI. The screen correctly shows the state, volume, track title, and progress bar in their own designated space. The refresh happens with a fixed interval, and the erase/redraw are all correct without false overlaying or ghosting.
+
+##### HRS-05: RGB backlight panel PWM control
+
+**Description**:
+
+> - The RGB backlight panel shall have three independently controlled R / G / B through MOSFET circuits.
+> - Each channel shall support PWM brightness control.
+
+**Validation Outcome**: Confirmed
+
+**Data analyzer image**:
+![LED PWM 1](image/README/LED_PWM_1.png)
+![LED PWM 2](image/README/LED_PWM_2.png)
+
+**Results:** The three channels represent R, G, and B lights respectively. The PWM control is working correctly, and we can see different duty ratios throughout the whole color changing process. Due to fast PWM characteristics, there will be a very short high value period (about 5us) even when the expected duty is 0%, but the outcome makes no difference to human eye. PWM for R light uses a different strategy (overflow interrupt and OCRnA compare interrupt), which can achieve actual 0% duty.
+
+##### HRS-06: USB-UART Communication Interface
+
+**Description**:
+
+> A USB-UART bridge shall provide bidirectional communication between the MCU and the PC.
+
+**Validation Outcome**: Confirmed
+
+**Logic analyzer result**:
+![bi-direction msg](image/README/HRS-6_msg.png)
+![baud rate](image/README/HRS-6_baud.png)
+
+**Result**: Channel 0 is connected to PD0 (RXD0) and Channel 1 to PD1 (TXD0), with the UART configured at 9600 baud. The logic analyzer capture shows the MCU transmitting the command `PM\n` (`0x50 0x4D 0x0A`) to the PC. Followed by the PC replying with `ACK\n` (`0x06 0x0A`). A single bit measures 104.01 µs, matching the expected bit time of 1 / 9600 ≈ 104.17 µs. This confirms bidirectional communication between the MCU and the PC through UART.                                                                                       |                                                                                                                         |
 
 ### 4. Conclusion
 
+**What did you learn from it?**
+
+This project includes most of the topics in the class, which helps us to have a better understanding of the class contend. We also have a opportunity to develop our own driver for a I2C device. Using bi-directional UART communication between the MCU and the PC also let us go deeper into sending and receiving UART messages, such as designing our own message format and making sure the MCU only reacts to complete and valid messages.
+
+**What went well?**
+
+Tap detection worked better than we expected. A simple threshold method with a noise filter circuit reached 96.7% accuracy over 30 trials.
+
+**What accomplishments are you proud of?**
+
+We are most proud of the overall product design. Our first plan was to mount the piezo sensor under the table. We found this made the controller hard to install and awkward to use, because it was tied to one table. So we redesigned the whole thing to fit every part into one small, light box. The piezo sensor is built into the bottom of the box and picks up taps through the desk. Now the controller can sit on any desk and plug into a computer, ready to use. The RGB LED panel sits under the touch bar, so the light feedback shows up right where the user touches, and the controller feels like one piece. For the tap disable button, we used a mechanical keyboard switch and keycap, so it has the same feel as a real keyboard. The pink keycap also makes it easy to spot.
+
+**What did you learn/gain from this experience?**
+
+The most difficult part of this project was integration. Each part worked well when tested alone, but as we added more components, the main logic became more complex and much harder to debug. We learned that writing the code in a modular style makes this much easier. We could test each part separately and find problems faster when something went wrong.
+
+**Did you have to change your approach?**
+
+- At first, the PC sent the letter `A` as the acknowledgment. A song title can also contain `A`, which flashed the backlight by mistake. We changed it to the ASCII ACK character (`0x06`), which helps with the consistancy of the backlight flash.
+- We first checked the button and UART in the main loop every 20 ms. We moved them to interrupts, so inputs respond faster and the main loop has more time to draw the LCD.
+- The LCD uses Timer 1 output pins, which the red channel could not use hardware PWM. Instead, we used Timer 1 interrupts to generate PWM in software on another pin.
+- Initially, we thought the vibration sensor will produce a larger sensing voltage. But in our testing, the actual sensing voltage is significantly smaller. We have to shift ADC's reference voltage from AVcc to 1.1 V.
+
+**What could have been done differently?**
+
+We think insteaed of setting a threshold for tap detection, we could do more sampling on different surface and come up a detection range. This detection range could largely aviod heavy vibration that is not from user tap.
+
+**Did you encounter obstacles that you didn't anticipate?**
+
+- Some parts, like the RGB backlight and the Trill Bar, arrived late, which we had to build and test them in a short time.
+- On the PC side, the volume library (pycaw) and the Windows media library (winrt) did not work together at first. We had to change a COM threading setting (`sys.coinit_flags = 0`) to run them in the same script.
+- The vibration sensor output significantly lower sensing voltage as we expected.
+
+**What could be the next step for this project?**
+
+We would make the controller more compact by replacing the breadboard with a custom PCB. Shorter traces on a PCB would also help reduce noise on the piezo input. we can also find more accuray vibration sensor for better tap sensing.
+
 ## References
+
+1. Microchip Technology Inc., *ATmega328PB: AVR® Microcontroller with Core Independent Peripherals and PicoPower® Technology*, Datasheet DS40001906C, 2018.
+2. Augmented Instruments Ltd. (Bela), *Trill Capacitive Touch Sensors Datasheet*, Datasheet Version 1.0, 2023.
+3. Luckylight Electronics Co., *KWB-R8445-1RGB 84mm×45mm RGB Full Color Backlight Technical Data Sheet*, Spec No. S-KWB-R8445-GKHZ, Version 1, 2025.

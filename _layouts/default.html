@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site.title }} | {{ site.description }}</title>
+  <meta name="description" content="{{ site.description }}">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <!-- 3D model behind the whole page -->
+  <canvas id="bg3d"></canvas>
+  <div class="loader" id="loader"><span></span>Loading 3D model</div>
+
+  <nav class="topbar">
+    <a class="logo" href="#top"><span class="logo-dot"></span>Desk Music Controller</a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#inside">Inside</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#report">Report</a>
+      <a href="https://github.com/upenn-embedded/ese5190f26-final-t23">GitHub</a>
+    </div>
+  </nav>
+
+  <!-- ===== Scroll story. data-step drives the 3D camera ===== -->
+
+  <section class="step hero" id="top" data-step="hero">
+    <div class="panel left">
+      <p class="kicker">ESE 5190 &middot; Fall 2026 &middot; Team 23</p>
+      <h1 class="big-title">Desk<br>Music<br>Controller</h1>
+      <p class="lead">Tap the desk to control music. Slide to change volume. See the song on the LCD.</p>
+      <div class="chips">
+        <span>ATmega328PB</span><span>Piezo</span><span>Trill Bar</span>
+        <span>ST7735 LCD</span><span>RGB backlight</span><span>Python</span>
+      </div>
+      <p class="team">Luke Gao &middot; Liyan Luo &middot; Chi Zhang</p>
+    </div>
+    <a class="scroll-hint" href="#how"><span></span>Scroll</a>
+  </section>
+
+  <section class="step" id="how" data-step="tap">
+    <div class="panel left">
+      <p class="num">01 / Tap</p>
+      <h2 class="story-title">Tap the desk</h2>
+      <p>Two piezo sensors under the panel feel the vibration of a tap. The MCU counts the taps and waits until the gesture is finished.</p>
+      <ul class="keys">
+        <li data-tap="1"><b>1 tap</b><span>Pause / Resume</span></li>
+        <li data-tap="2"><b>2 taps</b><span>Next track</span></li>
+        <li data-tap="3"><b>3 taps</b><span>Previous track</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="step" data-step="slide">
+    <div class="panel right">
+      <p class="num">02 / Slide</p>
+      <h2 class="story-title">Slide for volume</h2>
+      <p>The Trill Bar touch slider talks to the MCU over I2C. The volume changes once when the finger is lifted: one slide length is 5%, two lengths is 10%.</p>
+      <ul class="keys">
+        <li data-len="1"><b>1 length</b><span>&plusmn; 5%</span></li>
+        <li data-len="2"><b>2 lengths</b><span>&plusmn; 10%</span></li>
+      </ul>
+      <p class="readout" id="vol-readout">VOL 45</p>
+    </div>
+  </section>
+
+  <section class="step" data-step="button">
+    <div class="panel left">
+      <p class="num">03 / Button</p>
+      <h2 class="story-title">Turn taps off</h2>
+      <p>Writing, typing, or putting down a cup can shake the desk. Press the key on top to turn tap detection off. The badge on the LCD changes between TAP ON and TAP OFF, and the slider still works.</p>
+    </div>
+  </section>
+
+  <section class="step" data-step="lcd">
+    <div class="panel right">
+      <p class="num">04 / Display</p>
+      <h2 class="story-title">See what&rsquo;s playing</h2>
+      <p>The PC script sends the song position, length, playback state, volume, track title, and clock once per second. The 1.8&Prime; LCD shows them all.</p>
+      <ul class="parts">
+        <li>Clock and play / pause / stop icon</li>
+        <li>Centered 20 character title</li>
+        <li>Progress bar with current and total time</li>
+        <li>10 segment volume and the TAP ON / OFF badge</li>
+        <li>OFFLINE when the PC sends nothing for 3 s</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="step" data-step="rgb">
+    <div class="panel left">
+      <p class="num">05 / Feedback</p>
+      <h2 class="story-title">Light on ACK</h2>
+      <p>When the PC finishes a command it sends back an acknowledgment. The RGB backlight under the slider shows a different light for each command.</p>
+      <ul class="keys fx">
+        <li data-fx="rainbow"><b><i class="dot rainbow"></i>Next / Prev / Resume</b><span>Rainbow, 2.5 s</span></li>
+        <li data-fx="blue"><b><i class="dot blue"></i>Volume</b><span>Blue breath, 0.6 s</span></li>
+        <li data-fx="red"><b><i class="dot red"></i>Pause</b><span>Red, stays on</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="step" id="inside" data-step="inside">
+    <div class="panel right">
+      <p class="num">06 / Inside</p>
+      <h2 class="story-title">What&rsquo;s inside</h2>
+      <ul class="parts">
+        <li>ATmega328PB Xplained Mini</li>
+        <li>2 &times; piezo sensors with protection circuit</li>
+        <li>3 &times; IRLB3813 MOSFETs for R / G / B</li>
+        <li>Trill Bar, ST7735 LCD, push button</li>
+        <li>USB-UART link to a Python script on the PC</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Real photos ===== -->
+
+  <section class="step gallery-section" id="gallery" data-step="gallery">
+    <h2 class="section-title">The real thing</h2>
+    <div class="photo-grid">
+      <figure class="photo wide">
+        <img src="{{ '/image/final/final_front.jpg' | relative_url }}" alt="Final device: LCD, key and touch slider">
+        <figcaption>Final device</figcaption>
+      </figure>
+      <figure class="photo">
+        <img src="{{ '/image/final/final_wiring.jpg' | relative_url }}" alt="Wiring inside: Xplained Mini and MOSFET breadboard">
+        <figcaption>Wiring inside</figcaption>
+      </figure>
+      <figure class="photo">
+        <img src="{{ '/image/final/final_open.jpg' | relative_url }}" alt="Side view with the case open">
+        <figcaption>Case open</figcaption>
+      </figure>
+      <figure class="photo">
+        <img src="{{ '/image/final/final_bottom.jpg' | relative_url }}" alt="Bottom view: two piezo sensors">
+        <figcaption>Bottom: two piezo sensors</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===== Full report from README.md ===== -->
+
+  <section class="report" id="report" data-step="report">
+    <h2 class="section-title">Project Report</h2>
+    <div class="report-grid">
+      <aside class="toc">
+        <p class="toc-title">Contents</p>
+        <nav id="toc"></nav>
+      </aside>
+      <main class="content" id="content">
+        {{ content }}
+      </main>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="rgb-bar"></div>
+    <p>{{ site.title }} &middot; ESE 5190 Team 23 &middot; University of Pennsylvania</p>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">&uarr;</button>
+
+  <div class="lightbox" id="lightbox">
+    <img src="" alt="">
+    <p class="lightbox-cap"></p>
+  </div>
+
+  <script src="{{ '/assets/js/site.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/assets/js/scene.js' | relative_url }}"></script>
+</body>
+</html>
