@@ -331,10 +331,6 @@ Completed: HRS-01, HRS-02, HRS-03, HRS-04, HRS-05, HRS-06, SRS-01, SRS-02, SRS-0
 - The virbration sensor reading may have difference between different table. Currently it shows good performance for different lab table and our apartment table.
 
 ## Final Report
-
-Don't forget to make the GitHub pages public website!
-If you’ve never made a GitHub pages website before, you can follow this webpage (though, substitute your final project repository for the GitHub username one in the quickstart guide):  [https://docs.github.com/en/pages/quickstart](https://docs.github.com/en/pages/quickstart)
-
 ### 1. Video
 Final demo video: [Video Url](https://drive.google.com/file/d/1G3D-XIOnKnF8n4JeLExFQZLic7tjN8qV/view?usp=sharing)
 
@@ -547,8 +543,8 @@ Oscilloscope image:
 ![bi-direction msg](image/README/HRS-6_msg.png)
 ![baud rate](image/README/HRS-6_baud.png)
 
-**Result**: Channel 0 is connected to PD0 (RXD0) and Channel 1 to PD1 (TXD0), with the UART configured at 9600 baud. The logic analyzer capture shows the MCU transmitting the command `PM\n` (`0x50 0x4D 0x0A`) to the PC. Followed by the PC replying with `ACK\n` (`0x06 0x0A`). A single bit measures 104.01 µs, matching the expected bit time of 1 / 9600 ≈ 104.17 µs. This confirms bidirectional communication between the MCU and the PC through UART.                                                                                       |                                                                                                                         |
-
+**Result**: Channel 0 is connected to PD0 (RXD0) and Channel 1 to PD1 (TXD0), with the UART configured at 9600 baud. The logic analyzer capture shows the MCU transmitting the command `PM\n` (`0x50 0x4D 0x0A`) to the PC. Followed by the PC replying with `ACK\n` (`0x06 0x0A`). A single bit measures 104.01 µs, matching the expected bit time of 1 / 9600 ≈ 104.17 µs. This confirms bidirectional communication between the MCU and the PC through UART.        
+                                        
 ### 4. Conclusion
 
 **What did you learn from it?**
@@ -593,3 +589,7 @@ We would make the controller more compact by replacing the breadboard with a cus
 1. Microchip Technology Inc., *ATmega328PB: AVR® Microcontroller with Core Independent Peripherals and PicoPower® Technology*, Datasheet DS40001906C, 2018.
 2. Augmented Instruments Ltd. (Bela), *Trill Capacitive Touch Sensors Datasheet*, Datasheet Version 1.0, 2023.
 3. Luckylight Electronics Co., *KWB-R8445-1RGB 84mm×45mm RGB Full Color Backlight Technical Data Sheet*, Spec No. S-KWB-R8445-GKHZ, Version 1, 2025.
+4. pySerial, https://pypi.org/project/pyserial/
+5. pycaw (Python Core Audio Windows Library), https://github.com/AndreMiras/pycaw
+6. PyWinRT (Windows Runtime APIs for Python, used for media session information), https://github.com/pywinrt/pywinrt
+7. PyAutoGUI, https://pypi.org/project/PyAutoGUI/
