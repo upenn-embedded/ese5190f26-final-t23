@@ -1,3 +1,5 @@
-title: ESE 5190 Final project
-description: Team 23
-theme: jekyll-theme-cayman
+title: Desk Music Controller
+description: ESE 5190 Team 23
+remote_theme: just-the-docs/just-the-docs
+plugins:
+  - jekyll-remote-theme

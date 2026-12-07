@@ -1,6 +1,6 @@
 # Final Project
 
-**Team Number: ** 23
+**Team Number:** 23
 
 **Team Name:** Desk Music Controller
 
