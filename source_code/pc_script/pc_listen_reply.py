@@ -12,20 +12,18 @@ from pycaw.pycaw import AudioUtilities
 from winrt.windows.media.control import GlobalSystemMediaTransportControlsSessionManager
 
 
-# Windows media manager, used to read the song name and time
-manager = GlobalSystemMediaTransportControlsSessionManager.request_async().get()
-
 # Windows master volume, used to read the actual volume
 volume = AudioUtilities.GetSpeakers().EndpointVolume
 
 """
 Uart message format:
 
-5 Char + , + 5 Char + , + 1 Char + , + 3 Char + , + 20 Char + \n
-current time, total time, playback state, volume, song title
+5 Char + , + 5 Char + , + 1 Char + , + 3 Char + , + 20 Char + , + 4 Char + \n
+current time, total time, playback state, volume, song title, clock
 All the time are in seconds
 Playback state: 0 = stopped, 1 = playing, 2 = paused
 Volume: 000 ~ 100 (%)
+Clock: PC time now, HHMM (24 hour), 14:32 -> "1432"
 
 Convert from decimal to 8 bit
 
@@ -55,6 +53,37 @@ def change_volume(amount):
     print("Volume:", round(new * 100), "%")
 
 
+def get_session():
+    # Ask Windows for a new media manager every time
+    # A manager kept from the start can give an old play / pause state
+    manager = GlobalSystemMediaTransportControlsSessionManager.request_async().get()
+    return manager.get_current_session()
+
+
+def get_title():
+    # Title of the song playing now, None if no music app
+    session = get_session()
+    if session == None:
+        return None
+    return session.try_get_media_properties_async().get().title
+
+
+def previous_track():
+    # Most players (like Spotify) only go back to the start of the song
+    # if it played more than ~3 s. Then the title does not change,
+    # so press "previous" once more to really go to the previous song.
+    before = get_title()
+    pyautogui.press("prevtrack")
+
+    # Wait up to 1 s for the player to change the song
+    for i in range(10):
+        time.sleep(0.1)
+        if get_title() != before:
+            return
+
+    pyautogui.press("prevtrack")
+
+
 def make_message(position, total, state, vol, title):
     # Time can only have 5 digits
     if position > 99999:
@@ -70,11 +99,15 @@ def make_message(position, total, state, vol, title):
     vol_text = str(vol).zfill(3)
 
     # Title: no new line inside, then exactly 20 letters (one LCD line)
-    # Cut it if too long, add spaces at the end if too short
+    # Cut it if too long, center it with spaces if too short
+    # "Walk In The Park" (16) -> 2 spaces + title + 2 spaces
     title = title.replace("\n", " ").replace("\r", " ")
-    title = title[:20].ljust(20)
+    title = title.strip()[:20].center(20)
 
-    message = position_text + "," + total_text + "," + str(state) + "," + vol_text + "," + title + "\n"
+    # Clock for the LCD, PC time now, 14:32 -> "1432"
+    clock_text = time.strftime("%H%M")
+
+    message = position_text + "," + total_text + "," + str(state) + "," + vol_text + "," + title + "," + clock_text + "\n"
 
     # Convert to 8 bit ASCII bytes, Chinese letters become '?'
     return message.encode("ascii", "replace")
@@ -82,7 +115,7 @@ def make_message(position, total, state, vol, title):
 
 def get_song_info():
     vol = get_volume()
-    session = manager.get_current_session()
+    session = get_session()
 
     # No music app is open
     if session == None:
@@ -120,8 +153,12 @@ def get_song_info():
 
 
 # timeout = 0.1 s, so readline() doesn't wait forever
-ser = serial.Serial("COM5", 9600, timeout=0.1)
+port = sys.argv[1] if len(sys.argv) > 1 else "COM6"
+ser = serial.Serial(port, 9600, timeout=0.1)
 print("Start listening...")
+
+# Send the song info every 0.5 s
+SEND_TIME = 0.5
 
 last_send = 0
 
@@ -136,7 +173,7 @@ while True:
         ser.write(ACK)
 
     if cmd == "PT":
-        pyautogui.press("prevtrack")
+        previous_track()
     elif cmd == "NT":
         pyautogui.press("nexttrack")
     elif cmd == "PM" or cmd == "RM":
@@ -150,8 +187,13 @@ while True:
     elif cmd == "-1":
         change_volume(-0.05)
 
-    # Send song info every 1 second
-    if time.time() - last_send >= 1:
+    # After a command, send the new info 0.3 s later (not wait for the next 0.5 s)
+    # The music app needs a short time to change its state
+    if cmd in ["PT", "NT", "PM", "RM", "+2", "+1", "-2", "-1"]:
+        last_send = time.time() - SEND_TIME + 0.3
+
+    # Send song info every 0.5 second
+    if time.time() - last_send >= SEND_TIME:
         info = get_song_info()
         ser.write(info)
         last_send = time.time()

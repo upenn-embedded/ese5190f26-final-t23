@@ -66,7 +66,7 @@ For the first version, we will use simple mounting materials to keep the compone
 
 | ID     | Description                                                                                                                                                                                                        |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| HRS-01 | The piezoelectric sensor shall include input protection and signal conditioning. The voltage at the MCU ADC input shall remain between min/max ADC input voltage.                                  |
+| HRS-01 | The piezoelectric sensor shall include input protection and signal conditioning. The voltage at the MCU ADC input shall remain between min/max ADC input voltage.                                                 |
 | HRS-02 | The touch slider shall communicate with the MCU through I2C and provide touch position readings. The touch slider shall distinguish at least 5 positions distributed along the slider’s length.                 |
 | HRS-03 | A push button shall connect to an MCU GPIO input and provide distinct logic levels when pressed and released. The input shall have a defined idle state using a pull-up or pull-down resistor.                    |
 | HRS-04 | A 1.8-inch TFT LCD shall communicate with the MCU through SPI. The display shall provide enough space to show at least 20 characters of a track title, playback state, and a master volume value from 0% to 100%. |
@@ -189,12 +189,13 @@ MVP Demo slides: [Slide show URL](https://docs.google.com/presentation/d/1cBPtkN
 ![30 trials terminal image](image/README/30_trials.png)
 
 **Test result**:
-| Gesture | Command | Expected Output | Trials | Correct | Accuracy |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| Single tap | Play / Pause | `PM` / `RM` | 10 | 10 | 100% |
-| Double tap | Next track | `NT` | 10 | 10 | 100% |
-| Triple tap | Previous track | `PT` | 10 | 9 | 90% |
-| **Total** | | | **30** | **29** | **96.7%**  |
+
+|     Gesture     |    Command    | Expected Output |    Trials    |   Correct   |    Accuracy    |
+| :-------------: | :------------: | :-------------: | :----------: | :----------: | :-------------: |
+|   Single tap   |  Play / Pause  | `PM` / `RM` |      10      |      10      |      100%      |
+|   Double tap   |   Next track   |     `NT`     |      10      |      10      |      100%      |
+|   Triple tap   | Previous track |     `PT`     |      10      |      9      |       90%       |
+| **Total** |                |                | **30** | **29** | **96.7%** |
 
  **Result:** Overall accuracy is 96.7%, which meets the ≥ 90% requirement. The only error was the first triple-tap trial, which was misrecognized as a double tap (`NT`).
 
@@ -206,7 +207,7 @@ MVP Demo slides: [Slide show URL](https://docs.google.com/presentation/d/1cBPtkN
 
 **Result**: The MCU shall send a control command to the PC only after tap input has stopped, indicating that the gesture is complete. if the tap input does not match any defined gesture, no command shall be sent.
 
-#### SRS-03: 
+#### SRS-03:
 
 > Each press of the push button shall toggle tap detection on or off.
 > When tap detection is disabled, the MCU shall discard any tap gesture input and send no new tap related commands. Slider control should not be affected.
@@ -219,9 +220,7 @@ MVP Demo slides: [Slide show URL](https://docs.google.com/presentation/d/1cBPtkN
 
 > The system shall adjust the computer’s current master volume based on the direction and distance of a slide gesture. (1 slide length should increase / decrease 5% of current master volume, 2 slide length should increase / decrease 10% of current master volume). When slide for 2 slide length, the MCU shall only send increase / decrease 10% command.
 
-**Test video 1**: [SRS-4-1](https://drive.google.com/file/d/1SD6fwOX5AxNSzYHBFcVWZaAX4dsuxo7X/view?usp=sharing)
-
-**Test video 1**: [SRS-4-2](https://drive.google.com/file/d/1OL7Tx6w3TGXehmMnunnh7sPHliLRI2LT/view?usp=sharing)
+**Test video 1**: [SRS-4-1](https://drive.google.com/file/d/1SD6fwOX5AxNSzYHBFcVWZaAX4dsuxo7X/view?usp=sharing), [SRS-4-2](https://drive.google.com/file/d/1OL7Tx6w3TGXehmMnunnh7sPHliLRI2LT/view?usp=sharing)
 
 **Result**: In the trill bar standalone test videos, we can see that the trill bar returns position values ranging from 0 to 3200. The raw data can be correctly interpretted into region number (0 to 4) and eventually be turned into volumn change commands (+/- 5% for one region difference for start/release positions, and +/- 10% for two). Such command updates are polled at a fixed interval in the main loop, and the result of which can be seen in SRS-3 test video.
 
@@ -323,11 +322,11 @@ Oscilloscope image:
 **Result**: Channel 0 is connected to PD0 (RXD0) and Channel 1 to PD1 (TXD0), with the UART configured at 9600 baud. The logic analyzer capture shows the MCU transmitting the command `PM\n` (`0x50 0x4D 0x0A`) to the PC. Followed by the PC replying with `ACK\n` (`0x06 0x0A`). A single bit measures 104.01 µs, matching the expected bit time of 1 / 9600 ≈ 104.17 µs. This confirms bidirectional communication between the MCU and the PC through UART.
 
 ### Requirement status:
-Completed: HRS-01, HRS-03, HRS-04, HRS-05, HRS-06, SRS-01, SRS-02, SRS-05, SRS-06, SRS-07
 
-In progress: HRS-02, SRS-03, SRS-04
+Completed: HRS-01, HRS-02, HRS-03, HRS-04, HRS-05, HRS-06, SRS-01, SRS-02, SRS-03, SRS-05, SRS-06, SRS-07.
 
 ### Riskest part:
+
 - The 3D-printed case may not fit the current component we have. We could need more time to adjust the model.
 - The virbration sensor reading may have difference between different table. Currently it shows good performance for different lab table and our apartment table.
 
